@@ -197,6 +197,7 @@ can_get_tsh_rc = Has(itm.lumos_unlock)
 can_get_tsh_sip = Has(itm.lumos_unlock)
 can_get_mad_eye = HasAll(itm.reducto_unlock, itm.agua_unlock) & can_use_dark_mag
 can_get_ron_wed = HasAll(itm.apparition_unlock, itm.specs_unlock)
+can_get_herm_red_dress = char_is_strong_level
 
 # Magic is Might Logic
 can_access_mim_free = HasAll(itm.reducto_unlock, itm.diffindo_unlock, itm.delum_unlock, itm.agua_unlock)
@@ -910,6 +911,7 @@ def set_tsh_logic(world):
     if world.options.ShuffleCharacterTokens != 2:
         world.set_rule(world.get_location(locn.madeye_token), can_get_mad_eye)
         world.set_rule(world.get_location(locn.ron_wedding_token), can_get_ron_wed)
+        world.set_rule(world.get_location(locn.herm_red_dress_token), can_get_herm_red_dress)
 
 
 def set_mim_logic(world):

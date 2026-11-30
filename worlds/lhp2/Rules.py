@@ -854,6 +854,7 @@ def set_jd_logic(world):
 
 def set_ansmc_logic(world):
     world.set_rule(world.get_location(locn.ansmc_beat), can_beat_ansmc)
+    world.set_rule(world.get_location(locn.ansmc_tw), can_beat_ansmc)
     world.set_rule(world.get_location(locn.ansmc_gc), can_get_ansmc_gc)
     world.set_rule(world.get_location(locn.ansmc_sc), can_get_ansmc_sc)
     world.set_rule(world.get_location(locn.ansmc_hc), can_get_ansmc_hc)

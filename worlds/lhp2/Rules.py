@@ -95,7 +95,7 @@ can_get_snape_under = Has(itm.www_box_unlock)
 
 # Kreacher Discomforts
 can_beat_kd = Has(itm.invis_unlock) & can_dig_in_level
-can_get_kd_tw = HasAll(itm.reducto_unlock, itm.invis_unlock) | has_low_multi
+can_get_kd_tw = HasAll(itm.reducto_unlock, itm.invis_unlock) & has_low_multi
 can_get_kd_gc = Has(itm.apparition_unlock) & char_is_strong_level
 can_get_kd_sc = HasAll(itm.reducto_unlock, itm.delum_unlock, itm.diffindo_unlock) & can_use_dark_mag
 can_get_kd_rc = Has(itm.invis_unlock)

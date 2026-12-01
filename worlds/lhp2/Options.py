@@ -159,8 +159,8 @@ class StartingLevelOptions(OptionList):
 class DisabledLevels(OptionList):
     """
     Determines which levels won't have any checks.
-    Each level disabled removes 3 purple studs from the pool (6 in the case of The Seven Harrys).
-    If there are no purple studs remaining, Gold bricks will then be removed.
+    Each level disabled removes 3 filler/trap items from the pool (6 in the case of The Seven Harrys).
+    If there are no filler/trap items remaining, filler characters will then be removed.
 
     Valid Keys:
     "Dark Times"
@@ -263,7 +263,6 @@ class ShuffleJokeSpells(DefaultOnToggle):
 class ShuffleGoldBrickPurchases(DefaultOnToggle):
     """
     Turning this on makes it so Gold Brick purchases are shuffled
-    Removes Purples studs from the pool first and then removes Gold Bricks
     """
     display_name = "Shuffle Gold Brick Purchases"
 
@@ -291,7 +290,7 @@ class RemoveExtraProgressionChars(Toggle):
     """
     This option makes it so there is only 1 character with each ability in the pool
     Characters who have overlap with the starting trio or red bricks (dig/strength) are removed
-    Dark Magic, Ravenclaw, Arthur, and Key Characters will only have 1
+    Dark Magic, Ravenclaw, Arthur, and Key Characters will only have 1 character in the pool
     Please note that DLC Characters will not be your selected characters so the seed will always be beatable on standalone
     """
     display_name = "Remove Extra Progression Characters"

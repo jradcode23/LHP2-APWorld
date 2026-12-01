@@ -968,7 +968,8 @@ def create_character_table(options: LHP2Options):
         if data.classification is ItmClasDeprioSkip and not remove_extra_chars:
             temp_char_table[char] = data
     if remove_extra_chars:
-        dark_char = random.choice([c for c in dark_magic_names if c != ItemName.salazar_play])
+        dark_char = random.choice([c for c in dark_magic_names if c != ItemName.salazar_play or c
+                                   != ItemName.fenrir_play])  # TODO: Add voldemort & TR once parsletonge is shuffled
         temp_char_table[dark_char] = eligible_char_table[dark_char]
 
         key_char = random.choice(key_names)

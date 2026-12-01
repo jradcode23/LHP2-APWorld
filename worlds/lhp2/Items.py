@@ -1003,4 +1003,5 @@ item_name_groups = {
     "Dark Magic": {name: item_data_table[name] for name in dark_magic_names},
     "Key": {name: character_item_table[name] for name in key_names},
     "Strength": {name: item_data_table[name] for name in strong_ability_names},
+    "Arthur": {name: character_item_table[name] for name in arthur_chars},
 }

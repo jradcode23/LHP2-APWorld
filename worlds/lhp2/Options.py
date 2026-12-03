@@ -347,6 +347,18 @@ class FasterDuels(DefaultOnToggle):
     display_name = "Faster Duels"
 
 
+class FillerStuds(Choice):
+    """
+    Determines which color of studs are used as filler items
+    """
+    display_name = "Filler Studs"
+    option_silver_stud = 0
+    option_gold_stud = 1
+    option_blue_stud = 2
+    option_purp_stud = 3
+    default = 2
+
+
 class TrapPercentage(Range):
     """
     Determines what percentage of filler items are traps.
@@ -398,5 +410,6 @@ class LHP2Options(PerGameCommonOptions):
     StartingDetectors: StartingDetectors
     StartingFastMagic: StartingFastMagic
     FasterDuels: FasterDuels
+    FillerStuds: FillerStuds
     TrapPercentage: TrapPercentage
     GameVersion: GameVersion

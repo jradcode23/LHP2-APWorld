@@ -721,7 +721,10 @@ true_wizard_item_table: Dict[str, LHP2ItemData] = {
 }
 
 purp_stud_item_table: Dict[str, LHP2ItemData] = {
-    ItemName.purp_stud: LHP2ItemData(base_item_id + 699, qty=0),
+    ItemName.silv_stud: LHP2ItemData(base_item_id + 750, qty=0),
+    ItemName.gold_stud: LHP2ItemData(base_item_id + 751, qty=0),
+    ItemName.blue_stud: LHP2ItemData(base_item_id + 752, qty=0),
+    ItemName.purp_stud: LHP2ItemData(base_item_id + 753, qty=0),
 }
 
 # Gold Bricks 700 - 899
@@ -1005,4 +1008,5 @@ item_name_groups = {
     "Key": {name: character_item_table[name] for name in key_names},
     "Strength": {name: item_data_table[name] for name in strong_ability_names},
     "Arthur": {name: character_item_table[name] for name in arthur_chars},
+    "Multiplier": {name: data for name, data in red_brick_unlock_table.items() if "Score" in name},
 }

@@ -331,8 +331,15 @@ class LHP2World(World):
                 trap_total -= 1
                 extra_locations -= 1
         if extra_locations > 0:
+            item = ItemName.silv_stud
+            if self.options.FillerStuds == 1:
+                item = ItemName.gold_stud
+            if self.options.FillerStuds == 2:
+                item = ItemName.blue_stud
+            if self.options.FillerStuds == 3:
+                item = ItemName.purp_stud
             while extra_locations > 0:
-                itempool.append(self.create_item("Purple Stud"))
+                itempool.append(self.create_item(item))
                 extra_locations -= 1
 
         # Remove Playable Characters if extra locations is negative

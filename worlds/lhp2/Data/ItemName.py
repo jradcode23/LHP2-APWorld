@@ -780,6 +780,9 @@ ghost_studs_unlock = "Collect Ghost Studs Unlocked"
 fast_magic_unlock = "Fast Magic Unlocked"
 fast_dig_unlock = "Fast Dig Unlocked"
 
+silv_stud = "Silver Stud"
+gold_stud = "Gold Stud"
+blue_stud = "Blue Stud"
 purp_stud = "Purple Stud"
 
 # Horcrux Definitions

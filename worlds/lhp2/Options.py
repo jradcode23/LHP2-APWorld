@@ -326,6 +326,20 @@ class HighMultiplierPriceMinimum(Range):
     default = 100000
 
 
+class TrueWizardLogic(Choice):
+    """
+    This setting determines when True Wizard will come into logic. Please note that this assumes NO moves and only multipliers.
+    Level Beaten means you must be able to beat the level before expected to do True Wizard.
+    Major multiplier means True Wizard comes in logic once you have a combination of 2 High multipliers or 3 of any multiplier
+    Strict multiplier is the absolute minimum multiplier needed for a level. Requires grinding studs in the level and knowing purple stud locations.
+    """
+    display_name = "True Wizard Logic"
+    option_level_beaten = 0
+    option_major_multiplier = 1
+    option_strict_multiplier = 2
+    default = 0
+
+
 class StartingDetectors(DefaultOnToggle):
     """
     Determines if the player starts with Character Token, Red Brick, Hogwarts Crest, & Gold Brick Detectors.
@@ -407,6 +421,7 @@ class LHP2Options(PerGameCommonOptions):
     HardPurchases: HardPurchases
     LowMultiplierPriceMinimum: LowMultiplierPriceMinimum
     HighMultiplierPriceMinimum: HighMultiplierPriceMinimum
+    TrueWizardLogic: TrueWizardLogic
     StartingDetectors: StartingDetectors
     StartingFastMagic: StartingFastMagic
     FasterDuels: FasterDuels

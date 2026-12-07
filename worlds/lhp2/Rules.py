@@ -1,11 +1,13 @@
 from typing import TYPE_CHECKING, Any
 from typing_extensions import override
 import dataclasses
+from math import prod
+from itertools import combinations
 
 from Options import Option
 from BaseClasses import Location
 from rule_builder.options import OptionFilter, Operator
-from rule_builder.rules import Rule, Has, HasAll, True_, And, Or, CanReachLocation, CanReachRegion
+from rule_builder.rules import Rule, Has, HasAll, HasFromListUnique, True_, And, Or, CanReachLocation, CanReachRegion
 
 if TYPE_CHECKING:
     from . import LHP2World
@@ -75,7 +77,6 @@ can_get_elphias = Has(itm.agua_unlock)
 
 # Dumbledore's Army Logic
 can_beat_da = Has(itm.expecto_unlock)
-can_access_da = Has(itm.da_unlock) & can_dig_in_level
 can_access_da_free = Has(itm.pets_unlock)
 can_get_da_gc = HasAll(itm.reducto_unlock, itm.specs_unlock) & char_is_strong_level
 can_get_da_sc = Has(itm.focus_unlock)
@@ -95,7 +96,6 @@ can_get_snape_under = Has(itm.www_box_unlock)
 
 # Kreacher Discomforts
 can_beat_kd = Has(itm.invis_unlock) & can_dig_in_level
-can_get_kd_tw = HasAll(itm.reducto_unlock, itm.invis_unlock) & has_low_multi
 can_get_kd_gc = Has(itm.apparition_unlock) & char_is_strong_level
 can_get_kd_sc = HasAll(itm.reducto_unlock, itm.delum_unlock, itm.diffindo_unlock) & can_use_dark_mag
 can_get_kd_rc = Has(itm.invis_unlock)
@@ -126,11 +126,11 @@ can_get_lucius_death = can_use_dark_mag
 
 # Out of Retirement Logic
 can_access_oor = HasAll(itm.apparition_unlock, itm.lumos_unlock, itm.oor_unlock)
-can_access_oor_free = HasAll(itm.reducto_unlock)
+can_access_oor_free = HasAll(itm.reducto_unlock) & can_access_oor
 can_beat_oor = Has(itm.www_box_unlock)
 can_get_oor_gc = can_use_spanner
 can_get_oor_sc = Has(itm.agua_unlock) & can_use_dark_mag
-can_get_oor_rc = Has(itm.specs_unlock) & can_use_dark_mag
+can_get_oor_rc = Has(itm.specs_unlock) & can_use_dark_mag & can_access_oor
 can_get_oor_hc = HasAll(itm.www_box_unlock, itm.diffindo_unlock) & can_use_dark_mag
 can_get_oor_sip = HasAll(itm.www_box_unlock, itm.diffindo_unlock) & can_use_dark_mag
 can_get_dumble_cursed = can_use_dark_mag
@@ -168,14 +168,15 @@ can_get_prof_slug = char_is_strong_level
 
 # Felix Felicis Logic
 can_access_ff = HasAll(itm.lumos_unlock, itm.ff_unlock)
-can_access_ff_free = HasAll(itm.reducto_unlock, itm.agua_unlock)
+can_access_ff_free = HasAll(itm.reducto_unlock, itm.agua_unlock) & can_access_ff
 can_beat_ff = Has(itm.diffindo_unlock)
-can_get_ff_sc = can_use_key
+can_get_ff_gc = can_access_ff
+can_get_ff_sc = can_use_key & can_access_ff
 can_get_ff_rc = can_use_dark_mag
 can_get_ff_hc = can_use_dark_mag
 can_get_ff_sip = Has(itm.www_box_unlock)
 can_get_hagrid = Has(itm.herm_bag_unlock) & can_use_dark_mag
-can_get_prof_sprout = HasAll(itm.reducto_unlock, itm.specs_unlock)
+can_get_prof_sprout = HasAll(itm.reducto_unlock, itm.specs_unlock) & can_access_ff
 
 # The Horcrux and the Hand Logic
 can_access_thath_free = HasAll(itm.apparition_unlock, itm.diffindo_unlock, itm.lumos_unlock)
@@ -222,12 +223,15 @@ can_get_lily = Has(itm.www_box_unlock)
 
 # Sword and Locket Logic
 can_access_sal = HasAll(itm.lumos_unlock, itm.sal_unlock)
-can_beat_sal = HasAll(itm.apparition_unlock, itm.diffindo_unlock)
-can_get_sal_gc = can_use_dark_mag
-can_get_sal_sc = Has(itm.herm_bag_unlock)
-can_get_sal_rc = Has(itm.www_box_unlock)
-can_get_sal_sip = Has(itm.herm_bag_unlock) & can_use_dark_mag
-can_get_herm_gray_coat = HasAll(itm.herm_bag_unlock, itm.specs_unlock)
+can_beat_sal = HasAll(itm.apparition_unlock, itm.diffindo_unlock) & can_access_sal
+can_get_sal_gc = can_use_dark_mag & can_access_sal
+can_get_sal_sc = Has(itm.herm_bag_unlock) & can_access_sal
+can_get_sal_rc = Has(itm.www_box_unlock) & can_access_sal
+can_get_sal_hc = can_access_sal
+can_get_sal_sip = Has(itm.herm_bag_unlock) & can_use_dark_mag & can_access_sal
+can_get_herm_gray_coat = HasAll(itm.herm_bag_unlock, itm.specs_unlock) & can_access_sal
+can_get_harry_locket = can_access_sal
+can_get_ron_under = can_access_sal
 
 # Lovegood's Lunacy Logic
 can_access_ll_free = HasAll(itm.agua_unlock, itm.herm_bag_unlock, itm.lumos_unlock) & can_dig_in_level
@@ -263,20 +267,22 @@ can_get_herm_gringotts = can_use_dark_mag
 
 # Back To School Logic
 can_access_bts = HasAll(itm.herm_bag_unlock, itm.bts_unlock) & can_dig_in_level
-can_access_bts_free = HasAll(itm.agua_unlock, itm.delum_unlock, itm.www_box_unlock, itm.diffindo_unlock)
+can_access_bts_free = (HasAll(itm.agua_unlock, itm.delum_unlock, itm.www_box_unlock, itm.diffindo_unlock) &
+                       can_access_bts)
+can_get_bts_gc = can_access_bts
 can_get_bts_sc = Has(itm.reducto_unlock)
-can_get_bts_hc = HasAll(itm.agua_unlock, itm.delum_unlock) & can_use_key
-can_get_bts_sip = HasAll(itm.agua_unlock, itm.delum_unlock)
-can_get_aberforth = HasAll(itm.agua_unlock, itm.delum_unlock) & char_is_strong_level
-can_get_alecto = can_use_dark_mag
+can_get_bts_hc = HasAll(itm.agua_unlock, itm.delum_unlock) & can_use_key & can_access_bts
+can_get_bts_sip = HasAll(itm.agua_unlock, itm.delum_unlock) & can_access_bts
+can_get_aberforth = HasAll(itm.agua_unlock, itm.delum_unlock) & char_is_strong_level & can_access_bts
+can_get_alecto = can_use_dark_mag & can_access_bts
 can_get_amycus = can_use_dark_mag
 
 # Burning Bridges Logic
 can_access_bb = HasAll(itm.bb_unlock, itm.agua_unlock)
-can_access_bb_free = HasAll(itm.specs_unlock, itm.reducto_unlock)
+can_access_bb_free = HasAll(itm.specs_unlock, itm.reducto_unlock) & can_access_bb
 can_beat_bb = HasAll(itm.diffindo_unlock, itm.herm_bag_unlock, itm.www_box_unlock, itm.delum_unlock, itm.lumos_unlock)
 can_get_bb_gc = can_beat_bb & can_use_dark_mag & can_use_key
-can_get_bb_sc = can_use_dark_mag
+can_get_bb_sc = can_use_dark_mag & can_access_bb
 can_get_bb_rc = HasAll(itm.diffindo_unlock, itm.lumos_unlock)
 can_get_bb_hc = Has(itm.delum_unlock)
 can_get_bb_sip = can_use_dark_mag
@@ -286,27 +292,27 @@ can_get_seamus = HasAll(itm.delum_unlock, itm.www_box_unlock)
 # Fiendfyre Frenzy Logic
 can_access_fiend = (HasAll(itm.www_box_unlock, itm.reducto_unlock, itm.herm_bag_unlock, itm.fiend_unlock)
                     & can_dig_in_level)
-can_access_fiend_free = HasAll(itm.specs_unlock, itm.delum_unlock)
+can_access_fiend_free = HasAll(itm.specs_unlock, itm.delum_unlock) & can_access_fiend
 can_beat_fiend = HasAll(itm.agua_unlock, itm.diffindo_unlock, itm.pets_unlock)
 can_get_fiend_gc = char_is_strong_level
 can_get_fiend_sc = can_use_dark_mag & Has(itm.pets_unlock)
-can_get_fiend_rc = Has(itm.agua_unlock) & can_use_dark_mag
+can_get_fiend_rc = Has(itm.agua_unlock) & can_use_dark_mag & can_access_fiend
 can_get_fiend_hc = char_is_strong_level
-can_get_fiend_sip = Has(itm.specs_unlock)
+can_get_fiend_sip = Has(itm.specs_unlock) & can_access_fiend
 can_get_goyle = HasAll(itm.agua_unlock, itm.pets_unlock) & can_use_key
 can_get_harry_brown_jacket = HasAll(itm.agua_unlock, itm.diffindo_unlock, itm.pets_unlock) & can_use_spanner
 can_get_tom_riddle = HasAll(itm.agua_unlock, itm.diffindo_unlock, itm.pets_unlock)
 
 # Snape's Tears Logic
 can_access_st = HasAll(itm.agua_unlock, itm.www_box_unlock, itm.st_unlock)
-can_access_st_free = HasAll(itm.reducto_unlock, itm.herm_bag_unlock)
+can_access_st_free = HasAll(itm.reducto_unlock, itm.herm_bag_unlock) & can_access_st
 can_beat_st = HasAll(itm.diffindo_unlock, itm.delum_unlock, itm.focus_unlock, itm.lumos_unlock, itm.invis_unlock)
-can_get_st_gc = can_use_dark_mag
+can_get_st_gc = can_use_dark_mag & can_access_st
 can_get_st_sc = can_use_dark_mag & Has(itm.invis_unlock)
 can_get_st_rc = HasAll(itm.diffindo_unlock, itm.lumos_unlock, itm.invis_unlock) & can_use_spanner
 can_get_st_hc = HasAll(itm.diffindo_unlock, itm.lumos_unlock, itm.invis_unlock) & char_is_strong_level
 can_get_death_eater = can_use_key
-can_get_fenrir = can_use_dark_mag
+can_get_fenrir = can_use_dark_mag & can_access_st
 can_get_prof_snape = HasAll(itm.diffindo_unlock, itm.lumos_unlock, itm.invis_unlock) & can_use_dark_mag
 
 # The Flaw in the Plan Logic
@@ -601,6 +607,58 @@ class HasMultiplier(Rule, game="Lego Harry Potter 5-7"):
             return has_high_multi.resolve(world)
 
 
+# True Wizard Logic
+multiplier_items = {
+    itm.score_x2_unlock: 2,
+    itm.score_x4_unlock: 4,
+    itm.score_x6_unlock: 6,
+    itm.score_x8_unlock: 8,
+    itm.score_x10_unlock: 10,
+}
+has_three_multipliers = HasFromListUnique(itm.score_x2_unlock, itm.score_x4_unlock, itm.score_x6_unlock,
+                                          itm.score_x8_unlock, itm.score_x10_unlock, count=3)
+has_two_high_multipliers = HasFromListUnique(itm.score_x6_unlock, itm.score_x8_unlock, itm.score_x10_unlock, count=2)
+has_major_multiplier = has_three_multipliers | has_two_high_multipliers
+
+
+def build_multiplier_rule(requirement: int) -> Rule:
+    if requirement <= 1:
+        return True_()
+
+    items = list(multiplier_items)
+    minimal: list[tuple] = []
+
+    for size in range(1, len(items) + 1):
+        for combo in combinations(items, size):
+            if prod(multiplier_items[i] for i in combo) < requirement:
+                continue
+            # Skip if a smaller already-found set is contained in this one
+            if any(set(m) <= set(combo) for m in minimal):
+                continue
+            minimal.append(combo)
+
+    rules = [HasAll(*combo) for combo in minimal]
+    return rules[0] if len(rules) == 1 else Or(*rules)
+
+
+@dataclasses.dataclass
+class HasTrueWizardRequirement(Rule, game="Lego Harry Potter 5-7"):
+    location_name: str
+    requirement: int
+
+    @override
+    def _instantiate(self, world: "LHP2World") -> Rule.Resolved:
+        logic_type = world.options.TrueWizardLogic.value
+        if logic_type == 0:
+            level_beaten = self.location_name.replace("True Wizard", "Level Beaten")
+            return CanReachLocation(level_beaten).resolve(world)
+        if logic_type == 1:
+            return has_major_multiplier.resolve(world)
+        if logic_type == 2:
+            return build_multiplier_rule(self.requirement).resolve(world)
+        return True_().resolve(world)
+
+
 def set_entrance_rules(world):
     # Level Entrance Rules
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.dt), Has(itm.dt_unlock))
@@ -609,23 +667,23 @@ def set_entrance_rules(world):
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.kd), Has(itm.kd_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.agv), Has(itm.agv_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.avt), Has(itm.avt_unlock))
-    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.oor), can_access_oor)
+    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.oor), Has(itm.oor_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.jd), Has(itm.jd_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.ansmc), Has(itm.ansmc_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.lh), Has(itm.lh_unlock))
-    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.ff), can_access_ff)
+    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.ff), Has(itm.ff_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.thath), Has(itm.thath_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.tsh), Has(itm.tsh_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.mim), Has(itm.mim_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.igd), Has(itm.igd_unlock))
-    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.sal), can_access_sal)
+    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.sal), Has(itm.sal_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.ll), Has(itm.ll_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.dob), Has(itm.dob_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.ttd), Has(itm.ttd_unlock))
-    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.bts), can_access_bts)
-    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.bb), can_access_bb)
-    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.fiend), can_access_fiend)
-    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.st), can_access_st)
+    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.bts), Has(itm.bts_unlock))
+    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.bb), Has(itm.bb_unlock))
+    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.fiend), Has(itm.fiend_unlock))
+    world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.st), Has(itm.st_unlock))
     world.set_rule(world.get_entrance(regn.leaky + " -> " + regn.tfitp), Has(itm.tfitp_unlock))
     # Freeplay Entrance Rules
     world.set_rule(world.get_entrance(regn.da + " -> " + regn.daf), can_access_da_free)
@@ -759,7 +817,7 @@ def set_win_con(world):
 
 def set_dt_logic(world):
     world.set_rule(world.get_location(locn.dt_beat), can_beat_dt)
-    world.set_rule(world.get_location(locn.dt_tw), can_beat_dt)
+    world.set_rule(world.get_location(locn.dt_tw), HasTrueWizardRequirement(itm.dt_tw, 2))
     world.set_rule(world.get_location(locn.dt_sc), can_get_dt_sc)
     world.set_rule(world.get_location(locn.dt_hc), can_get_dt_hc)
     world.set_rule(world.get_location(locn.dt_sip), can_get_dt_sip)
@@ -770,7 +828,7 @@ def set_dt_logic(world):
 
 def set_da_logic(world):
     world.set_rule(world.get_location(locn.da_beat), can_beat_da)
-    world.set_rule(world.get_location(locn.da_tw), can_beat_da)
+    world.set_rule(world.get_location(locn.da_tw), HasTrueWizardRequirement(itm.da_tw, 10))
     world.set_rule(world.get_location(locn.da_gc), can_get_da_gc)
     world.set_rule(world.get_location(locn.da_sc), can_get_da_sc)
     world.set_rule(world.get_location(locn.da_rc), can_get_da_rc)
@@ -783,6 +841,7 @@ def set_da_logic(world):
 
 
 def set_foc_logic(world):
+    world.set_rule(world.get_location(locn.foc_tw), HasTrueWizardRequirement(itm.foc_tw, 4))
     world.set_rule(world.get_location(locn.foc_gc), can_get_foc_gc)
     world.set_rule(world.get_location(locn.foc_hc), can_get_foc_hc)
     world.set_rule(world.get_location(locn.foc_sip), can_get_foc_sip)
@@ -793,7 +852,7 @@ def set_foc_logic(world):
 
 def set_kd_logic(world):
     world.set_rule(world.get_location(locn.kd_beat), can_beat_kd)
-    world.set_rule(world.get_location(locn.kd_tw), can_get_kd_tw)
+    world.set_rule(world.get_location(locn.kd_tw), HasTrueWizardRequirement(itm.kd_tw, 2))
     world.set_rule(world.get_location(locn.kd_gc), can_get_kd_gc)
     world.set_rule(world.get_location(locn.kd_sc), can_get_kd_sc)
     world.set_rule(world.get_location(locn.kd_rc), can_get_kd_rc)
@@ -805,6 +864,7 @@ def set_kd_logic(world):
 
 
 def set_agv_logic(world):
+    world.set_rule(world.get_location(locn.agv_tw), HasTrueWizardRequirement(itm.agv_tw, 2))
     world.set_rule(world.get_location(locn.agv_gc), can_get_agv_gc)
     world.set_rule(world.get_location(locn.agv_sc), can_get_agv_sc)
     world.set_rule(world.get_location(locn.agv_rc), can_get_agv_rc)
@@ -818,7 +878,7 @@ def set_agv_logic(world):
 
 def set_avt_logic(world):
     world.set_rule(world.get_location(locn.avt_beat), can_beat_avt)
-    world.set_rule(world.get_location(locn.avt_tw), can_beat_avt)
+    world.set_rule(world.get_location(locn.avt_tw), HasTrueWizardRequirement(itm.avt_tw, 2))
     world.set_rule(world.get_location(locn.avt_rc), can_get_avt_rc)
     world.set_rule(world.get_location(locn.avt_hc), can_get_avt_hc)
     world.set_rule(world.get_location(locn.avt_sip), can_get_avt_sip)
@@ -830,7 +890,7 @@ def set_avt_logic(world):
 
 def set_oor_logic(world):
     world.set_rule(world.get_location(locn.oor_beat), can_beat_oor)
-    world.set_rule(world.get_location(locn.oor_tw), can_beat_oor)
+    world.set_rule(world.get_location(locn.oor_tw), HasTrueWizardRequirement(itm.oor_tw, 4))
     world.set_rule(world.get_location(locn.oor_gc), can_get_oor_gc)
     world.set_rule(world.get_location(locn.oor_sc), can_get_oor_sc)
     world.set_rule(world.get_location(locn.oor_rc), can_get_oor_rc)
@@ -843,6 +903,7 @@ def set_oor_logic(world):
 
 
 def set_jd_logic(world):
+    world.set_rule(world.get_location(locn.jd_tw), HasTrueWizardRequirement(itm.jd_tw, 1))
     world.set_rule(world.get_location(locn.jd_sc), can_get_jd_sc)
     world.set_rule(world.get_location(locn.jd_rc), can_get_jd_rc)
     world.set_rule(world.get_location(locn.jd_hc), can_get_jd_hc)
@@ -855,7 +916,7 @@ def set_jd_logic(world):
 
 def set_ansmc_logic(world):
     world.set_rule(world.get_location(locn.ansmc_beat), can_beat_ansmc)
-    world.set_rule(world.get_location(locn.ansmc_tw), can_beat_ansmc)
+    world.set_rule(world.get_location(locn.ansmc_tw), HasTrueWizardRequirement(itm.ansmc_tw, 4))
     world.set_rule(world.get_location(locn.ansmc_gc), can_get_ansmc_gc)
     world.set_rule(world.get_location(locn.ansmc_sc), can_get_ansmc_sc)
     world.set_rule(world.get_location(locn.ansmc_hc), can_get_ansmc_hc)
@@ -865,7 +926,7 @@ def set_ansmc_logic(world):
 
 def set_lh_logic(world):
     world.set_rule(world.get_location(locn.lh_beat), can_beat_lh)
-    world.set_rule(world.get_location(locn.lh_tw), can_beat_lh)
+    world.set_rule(world.get_location(locn.lh_tw), HasTrueWizardRequirement(itm.lh_tw, 6))
     world.set_rule(world.get_location(locn.lh_gc), can_get_lh_gc)
     world.set_rule(world.get_location(locn.lh_sc), can_get_lh_sc)
     world.set_rule(world.get_location(locn.lh_rc), can_get_lh_rc)
@@ -879,7 +940,8 @@ def set_lh_logic(world):
 
 def set_ff_logic(world):
     world.set_rule(world.get_location(locn.ff_beat), can_beat_ff)
-    world.set_rule(world.get_location(locn.ff_tw), can_beat_ff)
+    world.set_rule(world.get_location(locn.ff_tw), HasTrueWizardRequirement(itm.ff_tw, 4))
+    world.set_rule(world.get_location(locn.ff_gc), can_get_ff_gc)
     world.set_rule(world.get_location(locn.ff_sc), can_get_ff_sc)
     world.set_rule(world.get_location(locn.ff_rc), can_get_ff_rc)
     world.set_rule(world.get_location(locn.ff_hc), can_get_ff_hc)
@@ -891,7 +953,7 @@ def set_ff_logic(world):
 
 def set_thath_logic(world):
     world.set_rule(world.get_location(locn.thath_beat), can_beat_thath)
-    world.set_rule(world.get_location(locn.thath_tw), can_beat_thath)
+    world.set_rule(world.get_location(locn.thath_tw), HasTrueWizardRequirement(itm.thath_tw, 24))
     world.set_rule(world.get_location(locn.thath_sc), can_get_thath_sc)
     world.set_rule(world.get_location(locn.thath_rc), can_get_thath_rc)
     world.set_rule(world.get_location(locn.thath_hc), can_get_thath_hc)
@@ -905,6 +967,7 @@ def set_thath_logic(world):
 def set_tsh_logic(world):
     world.set_rule(world.get_location(locn.delum_lesson), can_get_delum)
     world.set_rule(world.get_location(locn.poly_purch), can_get_polyjuice)
+    world.set_rule(world.get_location(locn.tsh_tw), HasTrueWizardRequirement(itm.tsh_tw, 6))
     world.set_rule(world.get_location(locn.tsh_sc), can_get_tsh_sc)
     world.set_rule(world.get_location(locn.tsh_rc), can_get_tsh_rc)
     world.set_rule(world.get_location(locn.tsh_sip), can_get_tsh_sip)
@@ -916,7 +979,7 @@ def set_tsh_logic(world):
 
 def set_mim_logic(world):
     world.set_rule(world.get_location(locn.mim_beat), can_beat_mim)
-    world.set_rule(world.get_location(locn.mim_tw), can_beat_mim)
+    world.set_rule(world.get_location(locn.mim_tw), HasTrueWizardRequirement(itm.mim_tw, 4))
     world.set_rule(world.get_location(locn.mim_gc), can_get_mim_gc)
     world.set_rule(world.get_location(locn.mim_sc), can_get_mim_sc)
     world.set_rule(world.get_location(locn.mim_rc), can_get_mim_rc)
@@ -928,7 +991,7 @@ def set_mim_logic(world):
 
 def set_igd_logic(world):
     world.set_rule(world.get_location(locn.igd_beat), can_beat_igd)
-    world.set_rule(world.get_location(locn.igd_tw), can_beat_igd)
+    world.set_rule(world.get_location(locn.igd_tw), HasTrueWizardRequirement(itm.igd_tw, 2))
     world.set_rule(world.get_location(locn.igd_gc), can_get_igd_gc)
     world.set_rule(world.get_location(locn.igd_sc), can_get_igd_sc)
     world.set_rule(world.get_location(locn.igd_rc), can_get_igd_rc)
@@ -941,18 +1004,21 @@ def set_igd_logic(world):
 
 def set_sal_logic(world):
     world.set_rule(world.get_location(locn.sal_beat), can_beat_sal)
-    world.set_rule(world.get_location(locn.sal_tw), can_beat_sal)
+    world.set_rule(world.get_location(locn.sal_tw), HasTrueWizardRequirement(itm.sal_tw, 4))
     world.set_rule(world.get_location(locn.sal_gc), can_get_sal_gc)
     world.set_rule(world.get_location(locn.sal_sc), can_get_sal_sc)
     world.set_rule(world.get_location(locn.sal_rc), can_get_sal_rc)
+    world.set_rule(world.get_location(locn.sal_hc), can_get_sal_hc)
     world.set_rule(world.get_location(locn.sal_sip), can_get_sal_sip)
     if world.options.ShuffleCharacterTokens != 2:
         world.set_rule(world.get_location(locn.herm_grey_coat_token), can_get_herm_gray_coat)
+        world.set_rule(world.get_location(locn.harry_locket_token), can_get_harry_locket)
+        world.set_rule(world.get_location(locn.ron_underwear_token), can_get_ron_under)
 
 
 def set_ll_logic(world):
     world.set_rule(world.get_location(locn.ll_beat), can_beat_ll)
-    world.set_rule(world.get_location(locn.ll_tw), can_beat_ll)
+    world.set_rule(world.get_location(locn.ll_tw), HasTrueWizardRequirement(itm.ll_tw, 6))
     world.set_rule(world.get_location(locn.ll_rc), can_get_ll_rc)
     world.set_rule(world.get_location(locn.ll_hc), can_get_ll_hc)
     world.set_rule(world.get_location(locn.ll_sip), can_get_ll_sip)
@@ -962,6 +1028,7 @@ def set_ll_logic(world):
 
 
 def set_dob_logic(world):
+    world.set_rule(world.get_location(locn.dob_tw), HasTrueWizardRequirement(itm.dob_tw, 1))
     world.set_rule(world.get_location(locn.dob_gc), can_get_dob_gc)
     world.set_rule(world.get_location(locn.dob_rc), can_get_dob_rc)
     world.set_rule(world.get_location(locn.dob_sip), can_get_dob_sip)
@@ -973,7 +1040,7 @@ def set_dob_logic(world):
 
 def set_ttd_logic(world):
     world.set_rule(world.get_location(locn.ttd_beat), can_beat_ttd)
-    world.set_rule(world.get_location(locn.ttd_tw), can_beat_ttd)
+    world.set_rule(world.get_location(locn.ttd_tw), HasTrueWizardRequirement(itm.ttd_tw, 4))
     world.set_rule(world.get_location(locn.ttd_gc), can_get_ttd_gc)
     world.set_rule(world.get_location(locn.ttd_sc), can_get_ttd_sc)
     world.set_rule(world.get_location(locn.ttd_rc), can_get_ttd_rc)
@@ -986,6 +1053,8 @@ def set_ttd_logic(world):
 
 
 def set_bts_logic(world):
+    world.set_rule(world.get_location(locn.bts_tw), HasTrueWizardRequirement(itm.bts_tw, 6))
+    world.set_rule(world.get_location(locn.bts_gc), can_get_bts_gc)
     world.set_rule(world.get_location(locn.bts_sc), can_get_bts_sc)
     world.set_rule(world.get_location(locn.bts_hc), can_get_bts_hc)
     world.set_rule(world.get_location(locn.bts_sip), can_get_bts_sip)
@@ -997,7 +1066,7 @@ def set_bts_logic(world):
 
 def set_bb_logic(world):
     world.set_rule(world.get_location(locn.bb_beat), can_beat_bb)
-    world.set_rule(world.get_location(locn.bb_tw), can_beat_bb)
+    world.set_rule(world.get_location(locn.bb_tw), HasTrueWizardRequirement(itm.bb_tw, 12))
     world.set_rule(world.get_location(locn.bb_gc), can_get_bb_gc)
     world.set_rule(world.get_location(locn.bb_sc), can_get_bb_sc)
     world.set_rule(world.get_location(locn.bb_rc), can_get_bb_rc)
@@ -1010,7 +1079,7 @@ def set_bb_logic(world):
 
 def set_fiend_logic(world):
     world.set_rule(world.get_location(locn.fiend_beat), can_beat_fiend)
-    world.set_rule(world.get_location(locn.fiend_tw), can_beat_fiend)
+    world.set_rule(world.get_location(locn.fiend_tw), HasTrueWizardRequirement(itm.fiend_tw, 40))
     world.set_rule(world.get_location(locn.fiend_gc), can_get_fiend_gc)
     world.set_rule(world.get_location(locn.fiend_sc), can_get_fiend_sc)
     world.set_rule(world.get_location(locn.fiend_rc), can_get_fiend_rc)
@@ -1024,7 +1093,7 @@ def set_fiend_logic(world):
 
 def set_st_logic(world):
     world.set_rule(world.get_location(locn.st_beat), can_beat_st)
-    world.set_rule(world.get_location(locn.st_tw), can_beat_st)
+    world.set_rule(world.get_location(locn.st_tw), HasTrueWizardRequirement(itm.st_tw, 16))
     world.set_rule(world.get_location(locn.st_gc), can_get_st_gc)
     world.set_rule(world.get_location(locn.st_sc), can_get_st_sc)
     world.set_rule(world.get_location(locn.st_rc), can_get_st_rc)
@@ -1037,7 +1106,7 @@ def set_st_logic(world):
 
 def set_tfitp_logic(world):
     world.set_rule(world.get_location(locn.tfitp_beat), can_beat_tfitp)
-    world.set_rule(world.get_location(locn.tfitp_tw), can_beat_tfitp)
+    world.set_rule(world.get_location(locn.tfitp_tw), HasTrueWizardRequirement(itm.tfitp_tw, 10))
     world.set_rule(world.get_location(locn.tfitp_sc), can_get_tfitp_sc)
     world.set_rule(world.get_location(locn.tfitp_rc), can_get_tfitp_rc)
     world.set_rule(world.get_location(locn.tfitp_sip), can_get_tfitp_sip)

@@ -219,9 +219,100 @@ class LHP2World(World):
         "map_page_maps": ["maps/maps.json"],
         "map_page_locations": ["locations/levels.json", "locations/hub.json"],
         "map_page_layouts": ["layouts/tabs.json"],
+        "item_page_items": ["items/abilities.json"],
+        "map_page_item_layouts_bottom": [
+            {
+                "name": "Abilities",
+                "items": [
+                    ItemName.diffindo_unlock,
+                    ItemName.agua_unlock,
+                    ItemName.focus_unlock,
+                    ItemName.expecto_unlock,
+                    ItemName.reducto_unlock,
+                    ItemName.apparition_unlock,
+                    ItemName.delum_unlock,
+                    ItemName.poly_unlock,
+                    ItemName.herm_bag_unlock,
+                    ItemName.specs_unlock,
+                    ItemName.www_box_unlock,
+                    ItemName.pets_unlock,
+                    ItemName.invis_unlock,
+                    ItemName.lumos_unlock,
+                ],
+                "cols": 14,
+                "item_size": (48, 48),
+            },
+        ],
+        "poptracker_item_mapping": {
+            "Diffindo": ItemName.diffindo_unlock,
+            "Aguamenti": ItemName.agua_unlock,
+            "Focus": ItemName.focus_unlock,
+            "Expecto Patronum": ItemName.expecto_unlock,
+            "Reducto": ItemName.reducto_unlock,
+            "Apparition": ItemName.apparition_unlock,
+            "Deluminator": ItemName.delum_unlock,
+            "Polyjuice Potion": ItemName.poly_unlock,
+            "Hermione's Bag": ItemName.herm_bag_unlock,
+            "Spectrespecs": ItemName.specs_unlock,
+            "WWW Boxes": ItemName.www_box_unlock,
+            "Pets": ItemName.pets_unlock,
+            "Invisibility Cloak": ItemName.invis_unlock,
+            "Lumos": ItemName.lumos_unlock,
+        },
         "map_page_setting_key": "Slot:{player}:map",
         "map_page_index": lhp2_map_to_tab_index,
     }
+  
+    _token_purchase_alias_maps: ClassVar = (
+        "Astronomy Tower",
+        "Black Lake",
+        "Cafe",
+        "Classroom Lobby",
+        "DADA",
+        "Diagon Alley",
+        "Divination",
+        "Divination Courtyard",
+        "Dorm Lobby + Slytherin and Hufflepuff Common Rooms",
+        "Foyer",
+        "Grand Staircase",
+        "Great Hall",
+        "Great Hall Lobby",
+        "Greenhouse",
+        "Gryffindor Common Room",
+        "Hogsmeade",
+        "Hogsmeade Path",
+        "Hogsmeade Station",
+        "Hogwarts Grounds",
+        "Hogwarts Path",
+        "King's Cross Station",
+        "Knockturn Alley",
+        "Leaky Cauldron",
+        "Level Overview",
+        "Library",
+        "London",
+        "Potions",
+        "Quad",
+        "Quidditch Pitch",
+        "Ravenclaw Tower",
+        "Room of Requirement Corridor",
+        "Tent",
+        "Thestral Forest",
+        "Training Grounds",
+        "Weasley Courtyard",
+        "Weasley Courtyard Storage",
+        "Weasley's Wizard Wheezes",
+        "Wilderness",
+        "Year 5 Charms",
+        "Year 6 Charms",
+    )
+
+    @property
+    def ut_map_page_hidden_locations(self) -> Dict[str, list[int]]:
+        if self.options.ShuffleCharacterTokens.value != 0:
+            return {}
+
+        purchase_ids = [data.id for data in character_location_table.values()]
+        return {map_name: purchase_ids for map_name in self._token_purchase_alias_maps}
 
     @staticmethod
     def interpret_slot_data(slot_data: Dict[str, Any]) -> Dict[str, Any]:

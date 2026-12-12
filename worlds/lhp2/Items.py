@@ -166,7 +166,7 @@ character_item_table: Dict[str, LHP2ItemData] = {
     ItemName.ginny_pyjamas_play: LHP2ItemData(base_item_id + 138),
     ItemName.blaise_black_shirt_play: LHP2ItemData(base_item_id + 139),
     ItemName.cormac_suit_play: LHP2ItemData(base_item_id + 140),
-    ItemName.muggle_orphan_play: LHP2ItemData(base_item_id + 141),
+    ItemName.muggle_orphan_play: LHP2ItemData(base_item_id + 141, ItmClasDeprioSkip),
     ItemName.luna_overalls_play: LHP2ItemData(base_item_id + 142, ItmClasDeprioSkip),
     ItemName.molly_play: LHP2ItemData(base_item_id + 143),
     ItemName.herm_cardigan_play: LHP2ItemData(base_item_id + 144),
@@ -879,6 +879,8 @@ def setup_items(options: LHP2Options) -> Dict[str, LHP2Item]:
     }
 
     temp_item_table.update(create_character_table(options))
+    if options.RemoveExtraProgressionChars == 1:
+        temp_item_table.pop(ItemName.super_strength_unlock)
 
     if options.EndGoal == EndGoal.option_house_champion:  # House Crest Win Con
         temp_item_table.update({
@@ -945,6 +947,11 @@ strong_ability_names = [
     ItemName.super_strength_unlock,
 ]
 
+strong_progression_names = [
+    ItemName.dudley_play, ItemName.dudley_grey_play, ItemName.dudley_shirt_play, ItemName.fang_play,
+    ItemName.hagrid_play, ItemName.hagrid_wed_play, ItemName.muggle_orphan_play, ItemName.vernon_play,
+]
+
 raven_claw_chars = [
     ItemName.cho_winter_play, ItemName.cho_winter_play, ItemName.luna_play, ItemName.luna_blue_jumper_play,
     ItemName.luna_overalls_play, ItemName.luna_pink_dress_play, ItemName.luna_purple_coat_play,
@@ -981,6 +988,9 @@ def create_character_table(options: LHP2Options):
         raven_char = random.choice([c for c in raven_claw_chars if c != ItemName.rowena_play and c !=
                                     ItemName.lockhart_straitjacket_play and c != ItemName.luna_lion_head_play])
         temp_char_table[raven_char] = eligible_char_table[raven_char]
+
+        strong_char = random.choice(strong_progression_names)
+        temp_char_table[strong_char] = eligible_char_table[strong_char]
 
         arthur_char = random.choice(arthur_chars)
         temp_char_table[arthur_char] = eligible_char_table[arthur_char]

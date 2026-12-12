@@ -8,7 +8,8 @@ from BaseClasses import Item, Tutorial, ItemClassification, Location
 from Options import OptionError
 from .Items import (LHP2Item, item_data_table, horcrux_names_set, progression_spells, item_name_groups, setup_items,
                     trap_item_table)
-from .Locations import all_location_table, LocationData, setup_locations, location_name_groups, LHP2Location
+from .Locations import (all_location_table, LocationData, setup_locations, location_name_groups, LHP2Location,
+                        character_location_table)
 from .Data import ItemName, RegionName
 from .Options import LHP2Options
 from .Regions import create_regions, connect_regions

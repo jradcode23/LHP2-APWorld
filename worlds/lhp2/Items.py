@@ -948,7 +948,7 @@ strong_ability_names = [
 ]
 
 strong_progression_names = [
-    ItemName.dudley_play, ItemName.dudley_grey_play, ItemName.dudley_shirt_play, ItemName.fang_play,
+    ItemName.dudley_play, ItemName.dudley_grey_play, ItemName.dudley_shirt_play,
     ItemName.hagrid_play, ItemName.hagrid_wed_play, ItemName.muggle_orphan_play, ItemName.vernon_play,
 ]
 

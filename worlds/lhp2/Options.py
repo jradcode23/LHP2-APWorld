@@ -373,6 +373,16 @@ class FillerStuds(Choice):
     default = 2
 
 
+class DeathLinkAmnesty(Range):
+    """
+    Determines how many deaths need to occur before sending or receiving a Death Link.
+    """
+    display_name = "Death Link Amnesty"
+    range_start = 0
+    range_end = 10
+    default = 0
+
+
 class TrapPercentage(Range):
     """
     Determines what percentage of filler items are traps.
@@ -426,5 +436,6 @@ class LHP2Options(PerGameCommonOptions):
     StartingFastMagic: StartingFastMagic
     FasterDuels: FasterDuels
     FillerStuds: FillerStuds
+    DeathLinkAmnesty: DeathLinkAmnesty
     TrapPercentage: TrapPercentage
     GameVersion: GameVersion

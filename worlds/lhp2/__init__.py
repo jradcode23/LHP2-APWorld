@@ -511,6 +511,7 @@ class LHP2World(World):
             "HighMultiplierPriceMinimum": self.options.HighMultiplierPriceMinimum.value,
             "TrueWizardLogic": self.options.TrueWizardLogic.value,
             "FasterDuels": self.options.FasterDuels.value,
+            "DeathLinkAmnesty": self.options.DeathLinkAmnesty.value,
             "GameVersion": self.options.GameVersion.value,
             "APWorldVersion": 120,
             "HorcruxLocations": horcux_locations,
